@@ -64,7 +64,7 @@ footer{border-top:1px solid var(--line);padding:30px 7%;color:var(--muted);font-
     <p class="intro">Bienvenue dans mon univers créatif. Découvre une sélection de logos et d’identités visuelles imaginés et réalisés par moi.</p>
     <div class="actions">
       <a class="button primary" href="#galerie">DÉCOUVRIR MES LOGOS ↘</a>
-      <button class="secondary" id="addTop">＋ AJOUTER UNE CRÉATION</button>
+      
     </div>
   </section>
   <section id="galerie">
@@ -125,18 +125,17 @@ footer{border-top:1px solid var(--line);padding:30px 7%;color:var(--muted);font-
 
 </main>
 <footer><span>© <span id="year"></span> LOGORA PORTFOLIO</span><span>CRÉÉ AVEC PASSION.</span></footer>
-<input type="file" id="fileInput" accept="image/*" multiple hidden>
+
 <script>
-const gallery=document.getElementById('gallery'), input=document.getElementById('fileInput');
+const gallery=document.getElementById('gallery');
 const key='logora-logo-portfolio-v1';
 let items=[];
 try{items=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){items=[]}
-function save(){try{localStorage.setItem(key,JSON.stringify(items))}catch(e){alert("Le stockage du navigateur est plein. Essaie d'ajouter des images plus petites.")}}
 function render(){
  gallery.innerHTML='';
  document.getElementById('count').textContent=items.length+' LOGO'+(items.length>1?'S':'');
- if(!items.length){gallery.innerHTML='<div class="empty">Ta galerie est prête.<br>Clique sur « Ajouter une création » pour présenter ton premier logo.</div>';return}
- items.forEach((item,index)=>{
+ if(!items.length){gallery.innerHTML='<div class="empty">Les créations LOGORA seront bientôt présentées ici.</div>';return}
+ items.forEach((item)=>{
   const card=document.createElement('article');card.className='card';
   const preview=document.createElement('div');preview.className='preview';
   const img=document.createElement('img');img.src=item.data;img.alt=item.name;preview.appendChild(img);
@@ -145,20 +144,9 @@ function render(){
   const title=document.createElement('div');title.className='card-title';title.textContent=item.name;
   const sub=document.createElement('div');sub.className='card-sub';sub.textContent='LOGO DESIGN';
   labels.append(title,sub);
-  const del=document.createElement('button');del.className='remove';del.textContent='SUPPRIMER';del.onclick=()=>{if(confirm('Supprimer ce logo de la galerie ?')){items.splice(index,1);save();render()}};
-  info.append(labels,del);card.append(preview,info);gallery.appendChild(card);
+  info.append(labels);card.append(preview,info);gallery.appendChild(card);
  });
 }
-function addFiles(files){
- [...files].filter(f=>f.type.startsWith('image/')).forEach(file=>{
-  const reader=new FileReader();
-  reader.onload=()=>{items.push({name:file.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' '),data:reader.result});save();render()};
-  reader.readAsDataURL(file);
- });
-}
-document.getElementById('addTop').onclick=()=>input.click();
-input.onchange=()=>{addFiles(input.files);input.value=''};
-
 document.getElementById('orderForm').addEventListener('submit',function(event){
  event.preventDefault();
  const form=new FormData(this);
