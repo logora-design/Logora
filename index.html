@@ -97,6 +97,10 @@
     .logo-name { position:absolute; bottom:22px; letter-spacing:.45em; font-size:.9rem; font-weight:750; }
     .logo-card:nth-child(2) .logo-symbol { font-size:2.4rem; }
     .logo-card:nth-child(4) .logo-symbol { font-family:Georgia,serif; font-style:italic; }
+    .empty-gallery { min-height:185px; padding:34px 22px; border:1px solid var(--line); border-radius:22px; background:var(--surface); box-shadow:var(--shadow); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+    .empty-gallery-icon { color:var(--purple); font-size:2rem; margin-bottom:8px; text-shadow:0 0 18px rgba(141,25,255,.35); }
+    .empty-gallery h3 { margin:0 0 8px; font-size:1.15rem; }
+    .empty-gallery p { margin:0; color:var(--muted); line-height:1.5; }
     .gallery-action { text-align:center; margin-top:22px; }
     .outline-btn { border:1.5px solid var(--purple); border-radius:999px; color:var(--text); padding:11px 22px; text-decoration:none; font-weight:750; background:var(--surface); cursor:pointer; }
     .request-panel { border:1.5px solid var(--line); border-radius:28px; padding:clamp(20px,4vw,38px); background:var(--surface); backdrop-filter:blur(16px); box-shadow:var(--shadow); }
@@ -166,7 +170,7 @@
         <a href="index.html#accueil">Logora</a>
         <a href="index.html#creations">Mes créations</a>
         <a href="index.html#apropos">À propos</a>
-        <button class="nav-btn" id="navSettings">⚙ Paramètres</button>
+        <a href="devenir-vendeur.html" data-vendor-link>Devenir vendeur</a>
         <a href="connexion.html">Connexion</a>
       </nav>
       <div class="header-actions">
@@ -195,11 +199,10 @@
 
       <section id="creations">
         <div class="section-heading"><h2>Mes <span>créations</span></h2><div class="rule"></div></div>
-        <div class="gallery">
-          <article class="logo-card"><div class="logo-symbol">L</div><div class="logo-name">LOGORA</div></article>
-          <article class="logo-card"><div class="logo-symbol">♛</div><div class="logo-name">LOGORA</div></article>
-          <article class="logo-card"><div class="logo-symbol">A7</div><div class="logo-name">LOGORA</div></article>
-          <article class="logo-card"><div class="logo-symbol">LOGORA</div></article>
+        <div class="empty-gallery">
+          <div class="empty-gallery-icon">✦</div>
+          <h3>Aucune création pour le moment</h3>
+          <p>Les nouvelles créations LOGORA seront bientôt dévoilées ici.</p>
         </div>
         <div class="gallery-action"><a class="outline-btn" href="creations.html">Voir plus　→</a></div>
       </section>
@@ -244,8 +247,8 @@
             <div class="field full budget-box">
               <span class="field-label">BUDGET (PRIX MINIMUM - MAXIMUM)</span>
               <div class="range-row">
-                <div class="range-control"><small>Prix minimum</small><input type="range" id="minPrice" min="0" max="500" step="5" value="10"><div class="budget-values"><output id="minOutput">10 €</output></div></div>
-                <div class="range-control"><small>Prix maximum</small><input type="range" id="maxPrice" min="0" max="500" step="5" value="300"><div class="budget-values"><output id="maxOutput">300 €</output></div></div>
+                <div class="range-control"><small>Prix minimum</small><input type="range" id="minPrice" min="5" max="500" step="5" value="5"><div class="budget-values"><output id="minOutput">5 €</output></div></div>
+                <div class="range-control"><small>Prix maximum</small><input type="range" id="maxPrice" min="5" max="500" step="5" value="300"><div class="budget-values"><output id="maxOutput">300 €</output></div></div>
               </div>
             </div>
             <div class="field full">
@@ -273,7 +276,6 @@
     const body = document.body;
     const panel = document.getElementById('settingsPanel');
     const settingsBtn = document.getElementById('settingsBtn');
-    const navSettings = document.getElementById('navSettings');
     const lightBtn = document.getElementById('lightBtn');
     const darkBtn = document.getElementById('darkBtn');
 
@@ -290,7 +292,6 @@
 
     function toggleSettings() { panel.classList.toggle('open'); }
     settingsBtn.addEventListener('click', toggleSettings);
-    navSettings.addEventListener('click', toggleSettings);
     lightBtn.addEventListener('click', () => setTheme('light'));
     darkBtn.addEventListener('click', () => setTheme('dark'));
 
@@ -335,5 +336,8 @@
       window.location.href = 'mailto:contact@logora.fr?subject=' + subject + '&body=' + encodeURIComponent(bodyText);
     });
   </script>
+<script>
+(function(){try{const accepted=localStorage.getItem('logora_vendor_status')==='accepted';document.querySelectorAll('[data-vendor-link]').forEach(a=>{a.textContent=accepted?'Mon espace vendeur':'Devenir vendeur';a.href=accepted?'espace-vendeur.html':'devenir-vendeur.html';});}catch(e){}})();
+</script>
 </body>
 </html>
