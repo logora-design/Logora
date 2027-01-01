@@ -117,6 +117,21 @@
     input:focus,select:focus,textarea:focus { border-color:var(--purple); box-shadow:0 0 0 3px rgba(142,43,255,.16); }
     select option { background:#17132d; color:#fff; }
     textarea { min-height:145px; resize:vertical; line-height:1.5; }
+    .password-wrap { position:relative; }
+    .password-wrap input { padding-right:58px; }
+    .password-toggle { position:absolute; right:8px; top:50%; transform:translateY(-50%); border:1px solid var(--line); border-radius:9px; padding:7px 9px; color:var(--text); background:var(--surface); cursor:pointer; font-size:.78rem; font-weight:750; }
+    .password-rules { margin-top:12px; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+    .password-rules[hidden] { display:none; }
+    .password-rules-title { margin:0 0 10px; color:var(--text); font-size:.84rem; font-weight:850; }
+    .password-strength { height:7px; overflow:hidden; border-radius:99px; background:rgba(130,115,170,.2); margin-bottom:7px; }
+    .password-strength-fill { height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--purple),var(--blue)); transition:width .2s; }
+    .password-count { margin:0 0 10px; color:var(--muted); font-size:.76rem; }
+    .password-rule { display:flex; align-items:center; gap:9px; margin:7px 0; color:var(--muted); font-size:.82rem; }
+    .password-rule .rule-icon { display:inline-grid; place-items:center; width:18px; height:18px; border:1px solid var(--line); border-radius:50%; font-size:.7rem; flex:0 0 18px; }
+    .password-rule.ok { color:#16a34a; }
+    .password-rule.ok .rule-icon { color:#16a34a; border-color:#16a34a; }
+    .password-hint { margin:10px 0 0; color:var(--muted); font-size:.75rem; line-height:1.45; }
+    .field-error { color:#dc4b62; font-size:.8rem; margin:6px 0 0; }
     .budget-box { display:flex; flex-direction:column; gap:12px; }
     .budget-values { display:flex; justify-content:space-between; gap:12px; font-weight:850; color:var(--text); }
     .budget-values output { border:1px solid var(--line); background:var(--surface-strong); border-radius:999px; padding:6px 12px; min-width:76px; text-align:center; }
@@ -198,10 +213,27 @@
             <label class="field-label" for="email">ADRESSE E-MAIL</label>
             <input class="field" id="email" type="email" placeholder="exemple@email.com" autocomplete="email" required>
             <label class="field-label" for="password" style="display:block;margin-top:16px;">MOT DE PASSE</label>
-            <input class="field" id="password" type="password" placeholder="Ton mot de passe" autocomplete="current-password" minlength="8" required>
+            <div class="password-wrap">
+              <input class="field" id="password" type="password" placeholder="Ton mot de passe" autocomplete="current-password" minlength="8" required aria-describedby="passwordRules">
+              <button class="password-toggle" type="button" data-toggle-password="password" aria-label="Afficher le mot de passe">Afficher</button>
+            </div>
+            <div class="password-rules" id="passwordRules" hidden aria-live="polite">
+              <p class="password-rules-title">Ton mot de passe doit contenir :</p>
+              <div class="password-strength"><div class="password-strength-fill" id="passwordStrengthFill"></div></div>
+              <p class="password-count" id="passwordCount">0/5 critères remplis</p>
+              <div class="password-rule" data-rule="length"><span class="rule-icon">○</span> Au moins 8 caractères</div>
+              <div class="password-rule" data-rule="upper"><span class="rule-icon">○</span> Une lettre majuscule (A–Z)</div>
+              <div class="password-rule" data-rule="lower"><span class="rule-icon">○</span> Une lettre minuscule (a–z)</div>
+              <div class="password-rule" data-rule="number"><span class="rule-icon">○</span> Un chiffre (0–9)</div>
+              <div class="password-rule" data-rule="special"><span class="rule-icon">○</span> Un caractère spécial (!, @, #…)</div>
+              <p class="password-hint">Évite les mots de passe déjà utilisés sur d'autres sites.</p>
+            </div>
             <div id="confirmWrap" hidden>
               <label class="field-label" for="confirmPassword" style="display:block;margin-top:16px;">CONFIRMER LE MOT DE PASSE</label>
-              <input class="field" id="confirmPassword" type="password" placeholder="Confirme ton mot de passe" autocomplete="new-password" minlength="8">
+              <div class="password-wrap">
+                <input class="field" id="confirmPassword" type="password" placeholder="Confirme ton mot de passe" autocomplete="new-password" minlength="8">
+                <button class="password-toggle" type="button" data-toggle-password="confirmPassword" aria-label="Afficher la confirmation du mot de passe">Afficher</button>
+              </div>
             </div>
             <button class="gradient-btn" type="submit" id="submitAuth" style="width:100%;justify-content:center;margin-top:24px;">Se connecter ↗</button>
             <p class="form-note" id="authMessage" role="status" style="text-align:center;margin-top:16px;"></p>
@@ -257,12 +289,55 @@
   const confirmPassword = document.getElementById('confirmPassword');
   const submitAuth = document.getElementById('submitAuth');
   const authMessage = document.getElementById('authMessage');
+  const passwordInput = document.getElementById('password');
+  const passwordRules = document.getElementById('passwordRules');
+  const passwordCount = document.getElementById('passwordCount');
+  const passwordStrengthFill = document.getElementById('passwordStrengthFill');
+  const passwordChecks = {
+    length: value => value.length >= 8,
+    upper: value => /[A-Z]/.test(value),
+    lower: value => /[a-z]/.test(value),
+    number: value => /[0-9]/.test(value),
+    special: value => /[^A-Za-z0-9]/.test(value)
+  };
+  function updatePasswordRules() {
+    const value = passwordInput.value;
+    let passed = 0;
+    Object.entries(passwordChecks).forEach(([name, check]) => {
+      const item = passwordRules.querySelector(`[data-rule="${name}"]`);
+      const valid = check(value);
+      if (valid) passed++;
+      item.classList.toggle('ok', valid);
+      item.querySelector('.rule-icon').textContent = valid ? '✓' : '○';
+    });
+    passwordCount.textContent = `${passed}/5 critères remplis`;
+    passwordStrengthFill.style.width = `${passed * 20}%`;
+    passwordInput.setCustomValidity(authMode === 'signup' && passed !== 5 ? 'Respecte tous les critères du mot de passe.' : '');
+    return passed === 5;
+  }
+  document.querySelectorAll('[data-toggle-password]').forEach(button => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.dataset.togglePassword);
+      const visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      button.textContent = visible ? 'Masquer' : 'Afficher';
+      button.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+    });
+  });
+  passwordInput.addEventListener('input', () => {
+    updatePasswordRules();
+    authMessage.textContent = '';
+  });
   let authMode = 'login';
   function setAuthMode(mode) {
     authMode = mode;
     const signup = mode === 'signup';
     confirmWrap.hidden = !signup;
+    passwordRules.hidden = !signup;
     confirmPassword.required = signup;
+    passwordInput.autocomplete = signup ? 'new-password' : 'current-password';
+    passwordInput.setCustomValidity('');
+    if (signup) updatePasswordRules();
     submitAuth.textContent = signup ? 'Créer mon compte ↗' : 'Se connecter ↗';
     loginTab.className = signup ? 'outline-btn auth-tab' : 'gradient-btn auth-tab active';
     signupTab.className = signup ? 'gradient-btn auth-tab active' : 'outline-btn auth-tab';
@@ -272,7 +347,11 @@
   signupTab.addEventListener('click', () => setAuthMode('signup'));
   document.getElementById('authForm').addEventListener('submit', event => {
     event.preventDefault();
-    if (authMode === 'signup' && document.getElementById('password').value !== confirmPassword.value) {
+    if (authMode === 'signup' && !updatePasswordRules()) {
+      authMessage.textContent = 'Ton mot de passe ne respecte pas encore tous les critères.';
+      return;
+    }
+    if (authMode === 'signup' && passwordInput.value !== confirmPassword.value) {
       authMessage.textContent = 'Les deux mots de passe ne correspondent pas.';
       return;
     }
